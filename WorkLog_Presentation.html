@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work Log — Management Presentation</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#1a1830;color:#fff;height:100vh;overflow:hidden}
+.deck{width:100%;height:100vh;position:relative}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;padding:60px;opacity:0;transition:opacity .4s}
+.slide.active{display:flex;opacity:1}
+.nav{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;z-index:99}
+.nav button{background:rgba(255,255,255,.15);border:none;color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;transition:background .2s}
+.nav button:hover{background:rgba(255,255,255,.3)}
+.dots{display:flex;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:background .2s}
+.dot.active{background:#fff}
+.slide-num{position:fixed;top:24px;right:32px;font-size:13px;color:rgba(255,255,255,.4);letter-spacing:.05em}
+
+/* Slide 1 — Title */
+.s1{background:linear-gradient(135deg,#534AB7 0%,#2d2880 60%,#1a1830 100%)}
+.s1 .logo{font-size:64px;margin-bottom:20px}
+.s1 h1{font-size:48px;font-weight:800;letter-spacing:-.02em;margin-bottom:12px;text-align:center}
+.s1 .sub{font-size:20px;color:rgba(255,255,255,.65);text-align:center;max-width:600px;line-height:1.5}
+.s1 .tag{margin-top:36px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:50px;padding:8px 24px;font-size:14px;color:rgba(255,255,255,.7);letter-spacing:.05em;text-transform:uppercase}
+
+/* Slide 2 — Problem */
+.s2{background:linear-gradient(150deg,#1a1830,#251f4a)}
+.s2 .left{max-width:700px;width:100%}
+.s2 .eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a59ef5;margin-bottom:18px}
+.s2 h2{font-size:40px;font-weight:800;line-height:1.15;margin-bottom:36px}
+.pain-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pain{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:20px}
+.pain .icon{font-size:28px;margin-bottom:10px}
+.pain h3{font-size:15px;font-weight:700;margin-bottom:6px}
+.pain p{font-size:13px;color:rgba(255,255,255,.6);line-height:1.5}
+
+/* Slide 3 — Features */
+.s3{background:linear-gradient(150deg,#1f2a1a,#1a1830)}
+.s3 .eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6fcf5a;margin-bottom:18px;text-align:center}
+.s3 h2{font-size:38px;font-weight:800;margin-bottom:40px;text-align:center}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:900px;width:100%}
+.feat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:24px 20px;text-align:center}
+.feat .fi{font-size:36px;margin-bottom:12px}
+.feat h3{font-size:15px;font-weight:700;margin-bottom:8px}
+.feat p{font-size:13px;color:rgba(255,255,255,.55);line-height:1.5}
+
+/* Slide 4 — How it works */
+.s4{background:linear-gradient(150deg,#1a1830,#1c2a38)}
+.s4 .eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#56b4e0;margin-bottom:18px;text-align:center}
+.s4 h2{font-size:38px;font-weight:800;margin-bottom:40px;text-align:center}
+.flow{display:flex;align-items:flex-start;gap:0;max-width:920px;width:100%}
+.step{flex:1;text-align:center;padding:0 12px;position:relative}
+.step:not(:last-child)::after{content:'→';position:absolute;right:-12px;top:24px;font-size:24px;color:rgba(255,255,255,.25)}
+.step-num{width:52px;height:52px;border-radius:50%;background:rgba(86,180,224,.2);border:2px solid rgba(86,180,224,.4);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin:0 auto 14px;color:#56b4e0}
+.step h3{font-size:14px;font-weight:700;margin-bottom:8px}
+.step p{font-size:12px;color:rgba(255,255,255,.5);line-height:1.5}
+
+/* Slide 5 — Value */
+.s5{background:linear-gradient(135deg,#2d1f50,#1a1830)}
+.s5 .eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#e0b856;margin-bottom:18px;text-align:center}
+.s5 h2{font-size:38px;font-weight:800;margin-bottom:40px;text-align:center}
+.val-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:800px;width:100%}
+.val{display:flex;gap:16px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:22px}
+.val .vi{font-size:32px;flex-shrink:0}
+.val h3{font-size:15px;font-weight:700;margin-bottom:6px;color:#e0b856}
+.val p{font-size:13px;color:rgba(255,255,255,.6);line-height:1.5}
+.cta{margin-top:36px;text-align:center;font-size:16px;color:rgba(255,255,255,.5)}
+.cta b{color:#fff}
+</style>
+</head>
+<body>
+
+<div class="deck">
+
+  <!-- Slide 1: Title -->
+  <div class="slide s1 active">
+    <div class="logo">📋</div>
+    <h1>Work Log</h1>
+    <p class="sub">A lightweight digital tool for logging daily work and generating structured weekly reports — built for field officers and desk staff alike.</p>
+    <div class="tag">Internal Productivity Tool &nbsp;·&nbsp; 2026</div>
+  </div>
+
+  <!-- Slide 2: Problem & Objective -->
+  <div class="slide s2">
+    <div class="left">
+      <div class="eyebrow">Problem & Objective</div>
+      <h2>End the weekly scramble.<br>Capture work as it happens.</h2>
+      <div class="pain-grid">
+        <div class="pain">
+          <div class="icon">😩</div>
+          <h3>Last-minute recalls</h3>
+          <p>Officers struggle to remember what they did five days ago when reports are due Friday.</p>
+        </div>
+        <div class="pain">
+          <div class="icon">📨</div>
+          <h3>Manual formatting</h3>
+          <p>Copy-pasting into email tables is error-prone and inconsistent across the team.</p>
+        </div>
+        <div class="pain">
+          <div class="icon">📵</div>
+          <h3>No mobile capture</h3>
+          <p>Work happens in the field — existing tools are laptop-only and slow to open.</p>
+        </div>
+        <div class="pain">
+          <div class="icon">🔀</div>
+          <h3>Data scattered</h3>
+          <p>Each person stores notes differently — no consistency for management visibility.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 3: Features -->
+  <div class="slide s3">
+    <div class="eyebrow">Key Features</div>
+    <h2>Everything in one place</h2>
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="fi">🎙️</div>
+        <h3>Voice-to-text logging</h3>
+        <p>Speak your accomplishments hands-free — works natively on Android.</p>
+      </div>
+      <div class="feat">
+        <div class="fi">📊</div>
+        <h3>Auto-formatted report</h3>
+        <p>One tap generates a structured weekly table ready to paste into Outlook.</p>
+      </div>
+      <div class="feat">
+        <div class="fi">☁️</div>
+        <h3>Real-time cloud sync</h3>
+        <p>Log on mobile all week, switch to laptop on Friday — data follows you.</p>
+      </div>
+      <div class="feat">
+        <div class="fi">🔐</div>
+        <h3>Per-user login</h3>
+        <p>Each officer sees only their own work. Accounts are private and isolated.</p>
+      </div>
+      <div class="feat">
+        <div class="fi">🔔</div>
+        <h3>Daily reminders</h3>
+        <p>Push notifications prompt staff to log before they forget — configurable time.</p>
+      </div>
+      <div class="feat">
+        <div class="fi">📱</div>
+        <h3>Android + laptop</h3>
+        <p>Native Android APK and a browser-based laptop version — no app store needed.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 4: How it works -->
+  <div class="slide s4">
+    <div class="eyebrow">How It Works</div>
+    <h2>Simple daily habit, zero overhead</h2>
+    <div class="flow">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Log daily</h3>
+        <p>Officer opens the app, selects category &amp; task, types or speaks their accomplishments. Takes under 2 minutes.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Auto-syncs</h3>
+        <p>Every save pushes to Firebase cloud instantly. Accessible on any device the officer logs into.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Generate report</h3>
+        <p>On Friday, open Report tab — entries are grouped by task &amp; category into a complete weekly table.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <h3>Email to RO</h3>
+        <p>One tap copies the formatted table and opens Outlook with the subject pre-filled. Paste &amp; send.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 5: Value to Management -->
+  <div class="slide s5">
+    <div class="eyebrow">Value to Management</div>
+    <h2>Why this matters</h2>
+    <div class="val-grid">
+      <div class="val">
+        <div class="vi">⏱️</div>
+        <div>
+          <h3>Time saved</h3>
+          <p>Eliminates 30–60 min of weekly report writing per officer. Scales across the entire team immediately.</p>
+        </div>
+      </div>
+      <div class="val">
+        <div class="vi">✅</div>
+        <div>
+          <h3>Consistent format</h3>
+          <p>Every report follows the same structure — easier for ROs to review, compare, and escalate.</p>
+        </div>
+      </div>
+      <div class="val">
+        <div class="vi">📈</div>
+        <div>
+          <h3>Accountability</h3>
+          <p>Daily logging creates an audit trail of work done. Management can trace output back to any day.</p>
+        </div>
+      </div>
+      <div class="val">
+        <div class="vi">💰</div>
+        <div>
+          <h3>Zero licence cost</h3>
+          <p>Built in-house. No subscription fees. Runs on Firebase free tier for teams up to 10 users.</p>
+        </div>
+      </div>
+    </div>
+    <p class="cta">Deployed on <b>Android</b> · <b>Laptop browser</b> · Data secured via <b>Firebase Auth</b></p>
+  </div>
+
+</div>
+
+<div class="slide-num" id="slideNum">1 / 5</div>
+
+<div class="nav">
+  <button onclick="go(-1)">&#8592;</button>
+  <div class="dots" id="dots"></div>
+  <button onclick="go(1)">&#8594;</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let cur = 0;
+
+const dotsEl = document.getElementById('dots');
+slides.forEach((_,i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' active':'');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  slides[cur].style.display = 'none';
+  slides[cur].classList.remove('active');
+  dotsEl.children[cur].classList.remove('active');
+  cur = (n + slides.length) % slides.length;
+  slides[cur].style.display = 'flex';
+  requestAnimationFrame(() => slides[cur].classList.add('active'));
+  dotsEl.children[cur].classList.add('active');
+  document.getElementById('slideNum').textContent = (cur+1) + ' / ' + slides.length;
+}
+
+function go(d) { goTo(cur + d); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+});
+</script>
+</body>
+</html>

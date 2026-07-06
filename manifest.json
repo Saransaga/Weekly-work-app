@@ -1,0 +1,13 @@
+{
+  "name": "Weekly Work Log",
+  "short_name": "Work Log",
+  "description": "Log and report your weekly work",
+  "start_url": "./weekly_work_report_app.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#534AB7",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "appId": "com.worklog.daily",
+  "appName": "Work Log",
+  "webDir": "www",
+  "android": {
+    "minWebViewVersion": 79
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon_config_sample",
+      "iconColor": "#534AB7",
+      "sound": "default"
+    }
+  }
+}

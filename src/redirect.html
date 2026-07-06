@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head><title>Authenticating…</title></head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2/lib/msal-browser.min.js"></script>
+<script>
+  new msal.PublicClientApplication({
+    auth: {
+      clientId: '531d7b4f-518f-40db-b5ba-01704ea37291',
+      authority: 'https://login.microsoftonline.com/e8e6a071-277d-4197-8e72-ffd8fe7dd77a'
+    }
+  }).handleRedirectPromise().catch(function(){});
+</script>
+</body>
+</html>

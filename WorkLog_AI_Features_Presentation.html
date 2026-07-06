@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work Log v2 — AI Features</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#0f0e1a;color:#fff;height:100vh;overflow:hidden}
+.deck{width:100%;height:100vh;position:relative}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;padding:60px;opacity:0;transition:opacity .35s}
+.slide.active{display:flex;opacity:1}
+.nav{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;z-index:99}
+.nav button{background:rgba(255,255,255,.12);border:none;color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;transition:background .2s}
+.nav button:hover{background:rgba(255,255,255,.25)}
+.dots{display:flex;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25);cursor:pointer;transition:background .2s}
+.dot.active{background:#fff}
+.slide-num{position:fixed;top:24px;right:32px;font-size:13px;color:rgba(255,255,255,.35);letter-spacing:.05em}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px}
+kbd{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:2px 8px;font-size:12px;font-family:inherit;font-weight:600}
+
+/* ── Slide 1: Title ─────────────────────────────────────────────── */
+.s1{background:linear-gradient(140deg,#1a0f3a 0%,#2a1d60 40%,#0f0e1a 100%)}
+.s1 .logo{font-size:58px;margin-bottom:18px}
+.s1 h1{font-size:46px;font-weight:800;letter-spacing:-.025em;margin-bottom:10px;text-align:center;line-height:1.1}
+.s1 .v-pill{display:inline-block;background:linear-gradient(135deg,#7c3aed,#534AB7);color:#fff;font-size:12px;font-weight:700;padding:3px 14px;border-radius:50px;letter-spacing:.06em;margin-left:8px;vertical-align:middle;position:relative;top:-4px}
+.s1 .sub{font-size:17px;color:rgba(255,255,255,.55);text-align:center;max-width:560px;line-height:1.6;margin-bottom:32px}
+.s1 .chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.s1 .chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:50px;padding:7px 18px;font-size:13px;color:rgba(255,255,255,.7)}
+
+/* ── Slide 2: What's new overview ──────────────────────────────── */
+.s2{background:linear-gradient(150deg,#0f0e1a,#141228)}
+.s2 .eyebrow{color:#a59ef5}
+.s2 h2{font-size:38px;font-weight:800;margin-bottom:10px;text-align:center;line-height:1.15}
+.s2 .note{font-size:14px;color:rgba(255,255,255,.4);text-align:center;margin-bottom:36px;font-style:italic}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:880px;width:100%}
+.feature-block{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:28px 24px}
+.feature-block .fb-icon{font-size:40px;margin-bottom:14px}
+.feature-block h3{font-size:20px;font-weight:800;margin-bottom:8px}
+.feature-block p{font-size:14px;color:rgba(255,255,255,.55);line-height:1.6;margin-bottom:12px}
+.caveat{font-size:12px;background:rgba(255,255,255,.06);border-left:3px solid rgba(255,255,255,.2);padding:8px 12px;border-radius:0 6px 6px 0;color:rgba(255,255,255,.45);line-height:1.5}
+.caveat.green{border-left-color:#6fcf5a;color:rgba(111,207,90,.8)}
+.caveat.amber{border-left-color:#e0b856;color:rgba(224,184,86,.8)}
+
+/* ── Slide 3: Intelligent Sort ──────────────────────────────────── */
+.s3{background:linear-gradient(150deg,#0f1a14,#0f0e1a)}
+.s3 .eyebrow{color:#6fcf5a}
+.s3 h2{font-size:38px;font-weight:800;margin-bottom:6px;text-align:center}
+.s3 .tagline{font-size:14px;color:rgba(255,255,255,.4);text-align:center;margin-bottom:34px}
+.sort-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;max-width:900px;width:100%;align-items:start}
+.sort-left h3{font-size:15px;font-weight:700;color:#6fcf5a;margin-bottom:14px}
+.signal-list{list-style:none;display:flex;flex-direction:column;gap:9px}
+.signal-list li{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:rgba(255,255,255,.7);line-height:1.45}
+.signal-list li .tag{flex-shrink:0;font-size:10px;font-weight:700;padding:2px 8px;border-radius:50px;letter-spacing:.04em}
+.tag-hi{background:rgba(111,207,90,.15);color:#6fcf5a;border:1px solid rgba(111,207,90,.3)}
+.tag-lo{background:rgba(255,255,255,.06);color:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.12)}
+.sort-right{}
+.sort-right h3{font-size:15px;font-weight:700;color:rgba(255,255,255,.5);margin-bottom:14px}
+.mode-pills{display:flex;flex-direction:column;gap:10px}
+.mode-pill{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:14px 16px}
+.mode-pill .mp-head{font-size:13px;font-weight:700;margin-bottom:4px}
+.mode-pill .mp-desc{font-size:12px;color:rgba(255,255,255,.45);line-height:1.45}
+.mode-pill.active-mode{border-color:rgba(111,207,90,.35);background:rgba(111,207,90,.06)}
+.mode-pill.active-mode .mp-head{color:#6fcf5a}
+.sort-footer{grid-column:1/-1;background:rgba(111,207,90,.06);border:1px solid rgba(111,207,90,.2);border-radius:10px;padding:12px 16px;font-size:13px;color:rgba(255,255,255,.55);line-height:1.5;margin-top:4px}
+.sort-footer b{color:#6fcf5a}
+
+/* ── Slide 4: Manager View ──────────────────────────────────────── */
+.s4{background:linear-gradient(150deg,#0f0e1a,#111c2a)}
+.s4 .eyebrow{color:#56b4e0}
+.s4 h2{font-size:38px;font-weight:800;margin-bottom:6px;text-align:center}
+.s4 .tagline{font-size:14px;color:rgba(255,255,255,.4);text-align:center;margin-bottom:34px}
+.mgr-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;width:100%}
+.mgr-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:22px 20px}
+.mgr-card .mc-icon{font-size:30px;margin-bottom:12px}
+.mgr-card h3{font-size:15px;font-weight:700;margin-bottom:8px;color:#56b4e0}
+.mgr-card p{font-size:13px;color:rgba(255,255,255,.55);line-height:1.55}
+.mgr-table-mock{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px 16px;margin-top:20px;max-width:900px;width:100%}
+.mgr-table-mock .mth{font-size:11px;font-weight:700;color:rgba(255,255,255,.3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.mock-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px;color:rgba(255,255,255,.55)}
+.mock-row:last-child{border-bottom:none}
+.mock-name{font-weight:700;color:rgba(255,255,255,.8);width:90px;flex-shrink:0}
+.mock-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:50px}
+.t-comp{background:rgba(111,207,90,.12);color:#6fcf5a;border:1px solid rgba(111,207,90,.25)}
+.t-prog{background:rgba(86,180,224,.12);color:#56b4e0;border:1px solid rgba(86,180,224,.25)}
+.t-miss{background:rgba(255,255,255,.05);color:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.1)}
+.mock-text{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s4-note{font-size:12px;color:rgba(255,255,255,.3);text-align:center;margin-top:14px;max-width:700px;font-style:italic}
+
+/* ── Slide 5: AI Writing Assistant ─────────────────────────────── */
+.s5{background:linear-gradient(140deg,#1a0d2e,#0f0e1a)}
+.s5 .eyebrow{color:#c084fc}
+.s5 h2{font-size:38px;font-weight:800;margin-bottom:6px;text-align:center}
+.s5 .tagline{font-size:14px;color:rgba(255,255,255,.4);text-align:center;margin-bottom:32px}
+.ai-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;width:100%}
+.ai-does h3{font-size:14px;font-weight:700;color:#c084fc;margin-bottom:12px;letter-spacing:.04em}
+.ai-item{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:rgba(255,255,255,.65);line-height:1.5;margin-bottom:10px}
+.ai-item .ai-icon{flex-shrink:0;font-size:16px}
+.ai-doesnt{}
+.ai-doesnt h3{font-size:14px;font-weight:700;color:rgba(255,255,255,.35);margin-bottom:12px;letter-spacing:.04em}
+.ai-item.dim .ai-icon{filter:grayscale(1);opacity:.5}
+.ai-item.dim{color:rgba(255,255,255,.35)}
+.setup-box{grid-column:1/-1;background:rgba(192,132,252,.06);border:1px solid rgba(192,132,252,.2);border-radius:12px;padding:18px 20px}
+.setup-box h3{font-size:14px;font-weight:700;color:#c084fc;margin-bottom:12px}
+.setup-steps{display:flex;gap:0;align-items:flex-start}
+.setup-step{flex:1;text-align:center;padding:0 10px;position:relative}
+.setup-step:not(:last-child)::after{content:'→';position:absolute;right:-8px;top:14px;font-size:16px;color:rgba(255,255,255,.2)}
+.ss-num{width:36px;height:36px;border-radius:50%;background:rgba(192,132,252,.15);border:1px solid rgba(192,132,252,.3);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;margin:0 auto 8px;color:#c084fc}
+.ss-text{font-size:11px;color:rgba(255,255,255,.5);line-height:1.4}
+.s5-footer{grid-column:1/-1;font-size:12px;color:rgba(255,255,255,.3);text-align:center;font-style:italic;margin-top:4px}
+</style>
+</head>
+<body>
+
+<div class="deck">
+
+  <!-- ── Slide 1: Title ─────────────────────────────────────────── -->
+  <div class="slide s1 active">
+    <div class="logo">📋</div>
+    <h1>Work Log <span class="v-pill">v2 AI</span></h1>
+    <p class="sub">Two additions built into v2: a smarter report view for staff, and a team-level view for managers. Plus an optional AI writing aid.</p>
+    <div class="chips">
+      <span class="chip">🧠 Intelligent sort</span>
+      <span class="chip">👥 Manager view</span>
+      <span class="chip">✨ AI writing (optional)</span>
+    </div>
+  </div>
+
+  <!-- ── Slide 2: What's new overview ───────────────────────────── -->
+  <div class="slide s2">
+    <div class="eyebrow">What's in v2</div>
+    <h2>Two features, one optional</h2>
+    <p class="note">Both run on existing infrastructure — no new server or licence cost</p>
+    <div class="two-col">
+      <div class="feature-block">
+        <div class="fb-icon">🧠</div>
+        <h3>Intelligent sort &amp; Manager view</h3>
+        <p>Report entries are automatically ranked by work complexity. Managers get a dedicated tab that consolidates the entire team's weekly entries.</p>
+        <div class="caveat green">Works out of the box — no setup, no API key</div>
+      </div>
+      <div class="feature-block">
+        <div class="fb-icon">✨</div>
+        <h3>AI writing assistant</h3>
+        <p>Staff can fill in a short form — what they did, the outcome, progress — and have AI draft the bullet points. Useful for officers who struggle with phrasing.</p>
+        <div class="caveat amber">Requires a DeepSeek API key. Each person sets it up individually in Settings. The AI writes words, not entries.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Slide 3: Intelligent Sort ──────────────────────────────── -->
+  <div class="slide s3">
+    <div class="eyebrow">Feature 1</div>
+    <h2>Intelligent Sort</h2>
+    <p class="tagline">The weekly report table automatically puts your most significant work at the top</p>
+    <div class="sort-grid">
+      <div class="sort-left">
+        <h3>Signals that move an entry up</h3>
+        <ul class="signal-list">
+          <li>
+            <span class="tag tag-hi">HIGH</span>
+            Keywords like <em>developed, deployed, implemented, resolved, migrated</em> — technical work that took effort
+          </li>
+          <li>
+            <span class="tag tag-hi">HIGH</span>
+            Status of <em>Completed</em> or <em>In Progress</em> — concrete output, not exploration
+          </li>
+          <li>
+            <span class="tag tag-hi">HIGH</span>
+            Categories like <em>AI</em> or <em>RS816</em> — higher-priority workstreams
+          </li>
+          <li>
+            <span class="tag tag-hi">HIGH</span>
+            Blockers logged — indicates a non-trivial task
+          </li>
+          <li>
+            <span class="tag tag-lo">LOW</span>
+            Keywords like <em>meeting, sync, admin, email, attend</em>
+          </li>
+        </ul>
+      </div>
+      <div class="sort-right">
+        <h3>Three modes available</h3>
+        <div class="mode-pills">
+          <div class="mode-pill active-mode">
+            <div class="mp-head">🧠 Smart (default)</div>
+            <div class="mp-desc">Auto-ranks by complexity. Most meaningful work leads the report — no manual effort.</div>
+          </div>
+          <div class="mode-pill">
+            <div class="mp-head">↕️ Manual</div>
+            <div class="mp-desc">Starts from the smart order. Use ↑ ↓ arrows to reposition any row before copying.</div>
+          </div>
+          <div class="mode-pill">
+            <div class="mp-head">📁 Category</div>
+            <div class="mp-desc">Alphabetical by category — same order every week, predictable for ROs who prefer consistency.</div>
+          </div>
+        </div>
+      </div>
+      <div class="sort-footer">
+        <b>No setup needed.</b> Smart sort runs automatically on every report. Officers can override it for any individual week without changing the default.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Slide 4: Manager View ────────────────────────────────────── -->
+  <div class="slide s4">
+    <div class="eyebrow">Feature 2</div>
+    <h2>Manager View</h2>
+    <p class="tagline">A dedicated tab that shows the whole team's weekly entries — only visible to designated manager accounts</p>
+    <div class="mgr-grid">
+      <div class="mgr-card">
+        <div class="mc-icon">🔒</div>
+        <h3>Role-based access</h3>
+        <p>The Team tab is hidden from regular staff. It only appears for accounts listed as managers in the app configuration. No settings change is exposed to staff.</p>
+      </div>
+      <div class="mgr-card">
+        <div class="mc-icon">📅</div>
+        <h3>Week navigation</h3>
+        <p>Managers can page back through previous weeks — not just the current one. Useful for consolidating reports that came in late or reviewing a team's output over time.</p>
+      </div>
+      <div class="mgr-card">
+        <div class="mc-icon">📋</div>
+        <h3>Copy &amp; email in one step</h3>
+        <p>Same one-tap copy that individual reports use — but covers all team members. The formatted table can be pasted directly into Outlook for escalation.</p>
+      </div>
+      <div class="mgr-card">
+        <div class="mc-icon">🔄</div>
+        <h3>Live refresh</h3>
+        <p>Data pulls from Firebase on demand. If an officer submits their report at 4 pm Friday, the manager hits Refresh and it appears immediately — no email chase needed.</p>
+      </div>
+    </div>
+    <div class="mgr-table-mock">
+      <div class="mth">Example — Team view, current week</div>
+      <div class="mock-row"><span class="mock-name">Officer A</span><span class="mock-tag t-comp">Completed</span><span class="mock-text">PDMS dashboard — added case-tracking filter, tested with 3 datasets</span></div>
+      <div class="mock-row"><span class="mock-name">Officer B</span><span class="mock-tag t-prog">In Progress</span><span class="mock-text">O&amp;M GCC migration — coordinated with vendor on firewall exceptions</span></div>
+      <div class="mock-row"><span class="mock-name">Officer C</span><span class="mock-tag t-miss">No entry yet</span><span class="mock-text" style="color:rgba(255,255,255,.2);font-style:italic">Awaiting submission</span></div>
+    </div>
+    <p class="s4-note">Manager accounts are configured by editing a single line in the app. No separate admin portal is needed.</p>
+  </div>
+
+  <!-- ── Slide 5: AI Writing Assistant ────────────────────────────── -->
+  <div class="slide s5">
+    <div class="eyebrow">Optional Feature</div>
+    <h2>AI Writing Assistant</h2>
+    <p class="tagline">Helps officers write cleaner bullet points — but it does not log work for them</p>
+    <div class="ai-layout">
+      <div class="ai-does">
+        <h3>WHAT IT DOES</h3>
+        <div class="ai-item"><span class="ai-icon">✍️</span>Turns rough notes into structured, professional bullet points in the correct report format</div>
+        <div class="ai-item"><span class="ai-icon">🔁</span>"Generate variation" rewrites a previous week's entry for the same recurring task — avoids copy-pasting identical text every week</div>
+        <div class="ai-item"><span class="ai-icon">🏷️</span>Marks generated text with an "AI generated" badge — officer reviews and edits before saving</div>
+        <div class="ai-item"><span class="ai-icon">📴</span>Works offline after setup; the API call is the only network dependency</div>
+      </div>
+      <div class="ai-doesnt">
+        <h3>WHAT IT DOESN'T DO</h3>
+        <div class="ai-item dim"><span class="ai-icon">🚫</span>Does not create or submit entries on its own</div>
+        <div class="ai-item dim"><span class="ai-icon">🚫</span>Does not know what the officer actually did — the officer still fills in "what did you do?" first</div>
+        <div class="ai-item dim"><span class="ai-icon">🚫</span>Does not work without an API key configured per device</div>
+        <div class="ai-item dim"><span class="ai-icon">🚫</span>Does not bypass daily logging — it only helps with phrasing, not frequency</div>
+      </div>
+      <div class="setup-box">
+        <h3>One-time setup per person (approx. 5 minutes)</h3>
+        <div class="setup-steps">
+          <div class="setup-step">
+            <div class="ss-num">1</div>
+            <div class="ss-text">Visit <b>platform.deepseek.com</b> and create a free account</div>
+          </div>
+          <div class="setup-step">
+            <div class="ss-num">2</div>
+            <div class="ss-text">Generate an API key (free tier; each use costs &lt; $0.001)</div>
+          </div>
+          <div class="setup-step">
+            <div class="ss-num">3</div>
+            <div class="ss-text">Paste the key into <b>Settings → AI Settings</b> inside Work Log</div>
+          </div>
+          <div class="setup-step">
+            <div class="ss-num">4</div>
+            <div class="ss-text">Tap <b>Test</b> to confirm — key is stored on-device only</div>
+          </div>
+        </div>
+      </div>
+      <p class="s5-footer">Intelligent sort and manager view require no API key. AI writing is opt-in per officer and does not affect anyone who skips the setup.</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="slide-num" id="slideNum">1 / 5</div>
+
+<div class="nav">
+  <button onclick="go(-1)">&#8592;</button>
+  <div class="dots" id="dots"></div>
+  <button onclick="go(1)">&#8594;</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let cur = 0;
+
+const dotsEl = document.getElementById('dots');
+slides.forEach((_,i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' active':'');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  slides[cur].style.display = 'none';
+  slides[cur].classList.remove('active');
+  dotsEl.children[cur].classList.remove('active');
+  cur = (n + slides.length) % slides.length;
+  slides[cur].style.display = 'flex';
+  requestAnimationFrame(() => slides[cur].classList.add('active'));
+  dotsEl.children[cur].classList.add('active');
+  document.getElementById('slideNum').textContent = (cur+1) + ' / ' + slides.length;
+}
+
+function go(d) { goTo(cur + d); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+});
+</script>
+</body>
+</html>
